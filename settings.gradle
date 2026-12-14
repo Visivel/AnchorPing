@@ -1,0 +1,24 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'anchorping'
+
+def requested = providers.gradleProperty('mc').orNull
+def targets = file('versions').listFiles().findAll { it.isDirectory() && new File(it, 'gradle.properties').isFile() }
+if (requested != null) {
+	targets = targets.findAll { it.name == requested }
+	if (targets.empty) throw new GradleException("Unsupported Minecraft version: $requested")
+}
+
+targets.each { target ->
+	include(target.name)
+	project(":${target.name}").projectDir = target
+}

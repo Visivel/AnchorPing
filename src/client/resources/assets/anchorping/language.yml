@@ -1,0 +1,16 @@
+pt_br:
+  enabled: "Sincronizar âncoras"
+  language: "Idioma"
+  auto: "Do jogo"
+  yes: "Sim"
+  no: "Não"
+  save: "Salvar"
+  cancel: "Cancelar"
+en_us:
+  enabled: "Sync anchors"
+  language: "Language"
+  auto: "Game language"
+  yes: "Yes"
+  no: "No"
+  save: "Save"
+  cancel: "Cancel"

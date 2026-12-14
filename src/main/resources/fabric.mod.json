@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "anchorping",
+  "version": "${version}",
+  "name": "AnchorPing",
+  "description": "Waits for server-confirmed respawn anchors before using queued glowstone clicks.",
+  "license": "CC0-1.0",
+  "icon": "assets/anchorping/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["com.visivel.AnchorPing"],
+    "client": ["com.visivel.client.AnchorPingClient"],
+    "modmenu": ["com.visivel.client.integration.ModMenu"]
+  },
+  "mixins": [
+    {
+      "config": "anchorping.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "=${minecraft}",
+    "java": ">=${java}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

@@ -1,0 +1,103 @@
+plugins {
+    id 'base'
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+subprojects {
+    def legacy = project.name == '1.21.11'
+    def javaRelease = legacy ? 21 : 25
+    apply plugin: legacy ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+    base.archivesName = "anchorping-mc${project.name}"
+
+    repositories {
+        maven {
+            url = 'https://maven.terraformersmc.com/releases/'
+            content { includeGroup 'com.terraformersmc' }
+        }
+        mavenCentral()
+    }
+
+    loom {
+        splitEnvironmentSourceSets()
+        mods {
+            anchorping {
+                sourceSet sourceSets.main
+                sourceSet sourceSets.client
+            }
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDir rootProject.file('src/main/java')
+            resources.srcDir rootProject.file('src/main/resources')
+        }
+        client {
+            java.srcDir rootProject.file('src/client/java')
+            java.srcDir rootProject.file("versions/${screens}/screens")
+            java.srcDir rootProject.file("versions/${hands}/hands")
+            resources.srcDir rootProject.file('src/client/resources')
+        }
+        test {
+            java.srcDir rootProject.file('src/test/java')
+            compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+            runtimeClasspath += sourceSets.client.runtimeClasspath
+        }
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${project.name}"
+        if (legacy) mappings loom.officialMojangMappings()
+        add(legacy ? 'modImplementation' : 'implementation', "net.fabricmc:fabric-loader:${loader_version}")
+        add(legacy ? 'modClientCompileOnly' : 'clientCompileOnly', "com.terraformersmc:modmenu:${modmenu_version}") {
+            transitive = false
+        }
+        include implementation('org.snakeyaml:snakeyaml-engine:3.2')
+        testImplementation "net.fabricmc:fabric-loader-junit:${loader_version}"
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.12.1'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.1'
+    }
+
+    processResources {
+        def values = [version: project.version, minecraft: project.name, java: javaRelease, loader: loader_version]
+        inputs.properties(values)
+        filesMatching('fabric.mod.json') { expand(values) }
+    }
+
+    processClientResources {
+        inputs.property('java', javaRelease)
+        filesMatching('anchorping.client.mixins.json') { expand(java: javaRelease) }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = javaRelease
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.toVersion(javaRelease)
+        targetCompatibility = JavaVersion.toVersion(javaRelease)
+    }
+
+    test {
+        useJUnitPlatform()
+        systemProperty 'fabric.side', 'client'
+        workingDir = layout.buildDirectory.dir('test-run').get().asFile
+        doFirst { workingDir.mkdirs() }
+    }
+
+    jar {
+        from(rootProject.file('LICENSE')) { rename { 'LICENSE_anchorping' } }
+    }
+}
+
+def collectMods = tasks.register('collectMods', Copy) {
+    into layout.buildDirectory.dir('libs')
+    subprojects.each { target ->
+        from target.tasks.named(target.name == '1.21.11' ? 'remapJar' : 'jar')
+    }
+}
+
+assemble.dependsOn collectMods
+check.dependsOn subprojects.collect { it.tasks.named('check') }

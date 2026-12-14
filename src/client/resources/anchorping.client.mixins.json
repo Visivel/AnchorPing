@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "com.visivel.client.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "client": ["ClientLevelMixin", "MultiPlayerGameModeMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
