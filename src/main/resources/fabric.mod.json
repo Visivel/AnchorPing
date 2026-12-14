@@ -4,7 +4,11 @@
   "version": "${version}",
   "name": "AnchorPing",
   "description": "Waits for server-confirmed respawn anchors before using queued glowstone clicks.",
-  "license": "CC0-1.0",
+  "authors": ["${author}"],
+  "contact": {
+    "homepage": "${homepage}"
+  },
+  "license": "${license}",
   "icon": "assets/anchorping/icon.png",
   "environment": "client",
   "entrypoints": {

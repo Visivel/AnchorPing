@@ -60,7 +60,10 @@ subprojects {
     }
 
     processResources {
-        def values = [version: project.version, minecraft: project.name, java: javaRelease, loader: loader_version]
+        def values = [
+            version: project.version, minecraft: project.name, java: javaRelease, loader: loader_version,
+            author: mod_author, homepage: mod_homepage, license: mod_license
+        ]
         inputs.properties(values)
         filesMatching('fabric.mod.json') { expand(values) }
     }
